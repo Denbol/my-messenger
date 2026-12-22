@@ -40,11 +40,7 @@
             <button onclick="setName()">OK</button>
         </div>
         <div class="contacts" id="contacts">
-            <div class="empty">Введите имя друга</div>
-        </div>
-        <div class="user-setup" style="border-top: 1px solid #ddd;">
-            <input type="text" id="newContact" placeholder="Новый контакт...">
-            <button onclick="addContact()">+</button>
+            <div class="empty">Ожидание списка...</div>
         </div>
     </div>
     <div class="chat-area">
@@ -60,33 +56,26 @@
     const socket = io();
     let myName = localStorage.getItem('myName') || 'Радик';
     let currentContact = null;
-    let contacts = JSON.parse(localStorage.getItem('contacts') || '["Данис"]');
+    let contacts = [];
 
     document.getElementById('myName').value = myName;
 
     function setName() {
-        myName = document.getElementById('myName').value.trim()
-
-
-|| 'Аноним';
+        myName = document.getElementById('myName').value.trim() || 'Аноним';
         localStorage.setItem('myName', myName);
         socket.emit('join', { user: myName });
-        renderContacts();
-    }
-
-    function addContact() {
-        const val = document.getElementById('newContact').value.trim();
-        if (val && !contacts.includes(val)) {
-            contacts.push(val);
-            localStorage.setItem('contacts', JSON.stringify(contacts));
-            renderContacts();
-            document.getElementById('newContact').value = '';
-        }
     }
 
     function renderContacts() {
         const cont = document.getElementById('contacts');
         cont.innerHTML = '';
+        if (contacts.length
+
+
+0) {
+            cont.innerHTML = '<div class="empty">Пока никого нет</div>';
+            return;
+        }
         contacts.forEach(c => {
             const div = document.createElement('div');
             div.className = 'contact' + (c === currentContact ? ' active' : '');
@@ -103,7 +92,6 @@
         document.getElementById('sendBtn').disabled = false;
         document.getElementById('chat').innerHTML = '';
 
-        // Загружаем историю с сервера
         fetch(`/history/${encodeURIComponent(myName)}/${encodeURIComponent(contact)}`)
             .then(res => res.json())
             .then(history => {
@@ -139,15 +127,19 @@
     socket.on('new_message', function(data) {
         const from = data.from;
         const to = data.to;
-        // Показываем сообщение, если оно относится к текущему открытому чату
         if (currentContact &&
             ((from.toLowerCase() === myName.toLowerCase() && to.toLowerCase() === currentContact.toLowerCase()) ||
              (from.toLowerCase() === currentContact.toLowerCase() && to.toLowerCase() === myName.toLowerCase()))) {
             appendMessage(from, data.text);
         }
     });
+
+    socket.on('users_list', function(list) {
+        contacts = list.filter(u => u.toLowerCase() !== myName.toLowerCase());
+        renderContacts();
+    });
+
     socket.emit('join', { user: myName });
-    renderContacts();
 </script>
 </body>
-</html>
+</html> ===
