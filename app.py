@@ -40,9 +40,11 @@ def handle_message(data):
         messages_db[room] = []
     messages_db[room].append({'from': data['from'], 'text': data['text']})
     save_messages()
-    # Отправляем в комнату только участникам
-    emit('new_message', {'room': room, 'from': data['from'], 'text': data['text']}, room=room)
 
+    # Отправляем обоим участникам в их личные комнаты
+    payload = {'from': data['from'], 'to': data['to'], 'text': data['text']}
+    emit('new_message', payload, room=data['from'].lower())
+    emit('new_message', payload, room=data['to'].lower())
 @socketio.on('join')
 def on_join(data):
     # data = {'user': ...}

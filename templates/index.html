@@ -137,16 +137,15 @@
     }
 
     socket.on('new_message', function(data) {
-        if (currentContact && data.from.toLowerCase() !== myName.toLowerCase()) {
-            // Проверяем, что сообщение от текущего собеседника
-            if (data.from.toLowerCase() === currentContact.toLowerCase() || data.to?.toLowerCase() === myName.toLowerCase()) {
-                appendMessage(data.from, data.text);
-            }
-        } else if (data.from.toLowerCase() === myName.toLowerCase()) {
-            appendMessage(data.from, data.text);
+        const from = data.from;
+        const to = data.to;
+        // Показываем сообщение, если оно относится к текущему открытому чату
+        if (currentContact &&
+            ((from.toLowerCase() === myName.toLowerCase() && to.toLowerCase() === currentContact.toLowerCase()) ||
+             (from.toLowerCase() === currentContact.toLowerCase() && to.toLowerCase() === myName.toLowerCase()))) {
+            appendMessage(from, data.text);
         }
     });
-
     socket.emit('join', { user: myName });
     renderContacts();
 </script>
