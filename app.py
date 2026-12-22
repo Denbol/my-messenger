@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, send_from_directory
 from flask_socketio import SocketIO, send, emit, join_room
 import json
 import os
@@ -27,6 +27,10 @@ def get_room(user1, user2):
 @app.route('/')
 def index():
     return render_template('index.html')
+
+@app.route('/sw.js')
+def service_worker():
+    return send_from_directory('static', 'sw.js', mimetype='application/javascript')
 
 @app.route('/history/<user1>/<user2>')
 def get_history(user1, user2):
