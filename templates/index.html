@@ -69,10 +69,7 @@
     function renderContacts() {
         const cont = document.getElementById('contacts');
         cont.innerHTML = '';
-        if (contacts.length
-
-
-0) {
+       if (contacts.length === 0) {
             cont.innerHTML = '<div class="empty">Пока никого нет</div>';
             return;
         }
